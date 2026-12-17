@@ -1,10 +1,33 @@
 # Lịch Trình
 
-Ứng dụng tiếng Việt để lập kế hoạch du lịch và hẹn hò, chia sẻ lịch trình, cộng tác theo thời gian thực và xem bản đồ. Dùng Next.js 15, React 19, TypeScript và Supabase.
+**A Vietnamese trip and date planner for two people.**
 
-Lịch Trình is a Vietnamese trip and date planner with shared itineraries, packing checklists, interactive maps, and AI-generated drafts. Supabase handles Google sign-in, database permissions, and real-time updates. Groq generates drafts on the server, and the app checks suggested locations before displaying them.
+Lịch Trình brings timed itineraries, budgets, maps, and shared checklists into one workspace. It runs on Vercel Hobby with Supabase Free and Groq Free.
 
-The hosted app has a two-account allowlist. To try the project, run it locally with your own Supabase project using the setup below.
+## What I built
+
+- **Itinerary editor** with day-by-day scheduling, drag-and-drop stops, overlap warnings, budget estimates, and Markdown export.
+- **Live collaboration** with shared checklists, presence, and view or edit links that require sign-in. Supabase row-level security enforces plan access, and the production Google sign-in is restricted to two accounts.
+- **AI planning** with Groq-generated drafts, targeted edits, and stop suggestions. The server validates structured output with Zod, checks locations, and flags stops that need review.
+- **Interactive maps** with numbered stops, place search, and travel estimates using Leaflet and OpenStreetMap data.
+
+**Stack** · Next.js App Router, React, TypeScript, Supabase PostgreSQL/Auth/Realtime/Storage, Groq, Leaflet, and Vitest.
+
+## Screenshots
+
+Both screenshots show the built-in sample itineraries. You can try these previews locally without an account or API keys.
+
+**Trip planner · Desktop**
+
+![Vietnamese trip planner preview with a sample morning itinerary in Đà Lạt](docs/screenshots/travel-preview.png)
+
+**Date planner · Mobile**
+
+<img src="docs/screenshots/date-preview.png" alt="Mobile date planner preview with a sample evening itinerary by Hồ Tây" width="360">
+
+## Quick start
+
+Run `npm ci` and `npm run dev` with Node.js 24, then open [localhost:3000](http://localhost:3000). Follow the setup below to enable sign-in, saving, collaboration, and AI in your own instance.
 
 ## Chạy trên máy
 
