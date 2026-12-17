@@ -5,6 +5,7 @@ import { newStop, type Activity } from '../types';
 import { byTime, day, shift, stamp } from '../itinerary';
 import type { z } from 'zod';
 import type { AiActivitySchema, AiDraftSchema } from './schemas';
+import { matchPlanningSource, type PlanningSource } from './sources';
 type Stop = z.infer<typeof AiActivitySchema>;
 export function intent(brief: string, configured?: string | null) {
   const normalized = brief.replace(/(\d)[.,](?=\d{3}(?:[.,]\d{3})*(?:\s|đ|₫|$))/g, '$1');
@@ -97,10 +98,15 @@ export async function verifyDraft(
   anchor: Point | undefined,
   sources: string[],
   deadline: number,
+  evidence: PlanningSource[] = [],
 ) {
   // An unanchored model suggestion cannot serve as independent geographic evidence.
   const center = anchor;
-  const activities = schedule(await verifyStops(draft.activities, center, sources, deadline), date);
+  const stops = evidence.length ? draft.activities.map((stop) => ({
+    ...stop,
+    source_url: matchPlanningSource(stop.location_name, stop.source_url, evidence),
+  })) : draft.activities;
+  const activities = schedule(await verifyStops(stops, center, sources, deadline), date);
   return {
     ...draft,
     activities,

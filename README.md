@@ -2,16 +2,16 @@
 
 **A Vietnamese trip and date planner for two people.**
 
-Lịch Trình brings timed itineraries, budgets, maps, and shared checklists into one workspace. It runs on Vercel Hobby with Supabase Free and Groq Free.
+Lịch Trình brings timed itineraries, budgets, maps, and shared checklists into one workspace. It runs on Vercel Hobby with Supabase Free, Groq Free, and Tavily Free.
 
 ## What I built
 
 - **Itinerary editor** with day-by-day scheduling, drag-and-drop stops, overlap warnings, budget estimates, and Markdown export.
 - **Live collaboration** with shared checklists, presence, and view or edit links that require sign-in. Supabase row-level security enforces plan access, and the production Google sign-in is restricted to two accounts.
-- **AI planning** with Groq-generated drafts, targeted edits, and stop suggestions. The server validates structured output with Zod, checks locations, and flags stops that need review.
+- **AI planning with web sources.** Tavily looks up opening hours and ticket prices, then Groq uses the results to draft an itinerary. The server matches source links to individual stops and saves them with the itinerary. If there is no suitable source, the draft flags details for review.
 - **Interactive maps** with numbered stops, place search, and travel estimates using Leaflet and OpenStreetMap data.
 
-**Stack** · Next.js App Router, React, TypeScript, Supabase PostgreSQL/Auth/Realtime/Storage, Groq, Leaflet, and Vitest.
+**Stack** · Next.js App Router, React, TypeScript, Supabase PostgreSQL/Auth/Realtime/Storage, Groq, Tavily, Leaflet, and Vitest.
 
 ## Screenshots
 
@@ -50,6 +50,8 @@ Mở [trang chủ](http://localhost:3000). Khi chưa cấu hình Supabase, trang
 5. Dùng tài khoản thứ hai để kiểm tra liên kết chỉnh sửa, thời gian đồng bộ và quyền thu hồi. Khi tạo lại liên kết mời, những thành viên đã tham gia vẫn có quyền truy cập. Liên kết xem yêu cầu đăng nhập bằng một trong hai tài khoản được cấp quyền và chia sẻ cả ghi chú và liên kết đặt chỗ. Mã đặt chỗ và ảnh chỉ dành cho thành viên.
 
 ## Dịch vụ và chi phí
+
+- Để tra giờ mở cửa và giá vé khi tạo lịch trình, đặt `TAVILY_API_KEY` ở phía máy chủ bằng khóa Tavily Free. Mỗi lần tạo dùng tối đa hai lượt tìm kiếm cơ bản. Khi Tavily hết hạn mức hoặc thiếu dữ liệu, Groq vẫn tạo bản nháp với cảnh báo kiểm tra thông tin.
 
 Chỉ sử dụng tài khoản miễn phí, không bật thanh toán. Đặt các biến sau ở phía máy chủ. Không gửi giá trị khóa qua tin nhắn hoặc đưa vào Git.
 

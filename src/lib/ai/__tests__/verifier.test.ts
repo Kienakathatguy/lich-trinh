@@ -1,3 +1,4 @@
+import { matchPlanningSource } from '../sources';
 import { patch } from '../../../components/ai/request';
 import { test, expect } from 'vitest';
 import { intent, locate, schedule } from '../verifier';
@@ -44,3 +45,12 @@ test('Vietnamese intent', () =>
   expect(intent('Lên plan đi Trạm Tấu trong 3 ngày 2 đêm cho 2 người, ngân sách 3 triệu')).toMatchObject(
     { destination: 'Trạm Tấu', num_days: 3, party_size: 2, budget_vnd: 3000000 },
   ));
+
+test('matches a Tavily source when Groq omits or invents the link', () => {
+  const url = 'https://example.org/dai-noi-hue';
+  const sources = [{ url, title: 'Giờ mở cửa Đại Nội Huế', content: 'Giá vé 200.000 đồng.' }];
+  expect(matchPlanningSource('Đại Nội Huế', '', sources)).toBe(url);
+  expect(matchPlanningSource('Đại Nội Huế', 'https://example.org/invented', sources)).toBe(url);
+  expect(matchPlanningSource('Lăng Tự Đức', url, sources)).toBe('');
+  expect(matchPlanningSource('Quán cà phê gần Đại Nội Huế', url, sources)).toBe('');
+});

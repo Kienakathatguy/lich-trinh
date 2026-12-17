@@ -31,10 +31,11 @@ export default function ActivityModal({
             ...fields,
             budget: Number(fields.budget),
             ...(point
-              ? { lat: point.lat, lng: point.lng, place_verified: true, source_url: '' }
+              ? { lat: point.lat, lng: point.lng, place_verified: true }
               : moved || point === null
-                ? { place_verified: false, lat: null, lng: null, source_url: '' }
+                ? { place_verified: false, lat: null, lng: null }
                 : {}),
+            source_url: moved && fields.source_url === row.source_url ? '' : fields.source_url,
           });
           if (!result.success)
             return setError('Kiểm tra tên, giờ kết thúc, chi phí và liên kết đặt chỗ.');
@@ -105,6 +106,10 @@ export default function ActivityModal({
         <label>
           Liên kết đặt chỗ hoặc thực đơn
           <input type="url" name="booking_url" defaultValue={row.booking_url} />
+        </label>
+        <label>
+          Link nguồn tham khảo
+          <input type="url" name="source_url" defaultValue={row.source_url} />
         </label>
         <label>
           Mã đặt chỗ

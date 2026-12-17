@@ -60,8 +60,10 @@ create publication supabase_realtime;`);
     await expect(db.exec('select share_edit_token from plans')).rejects.toThrow();
     expect(await value('select count(*)::text v from profiles')).toBe('2');
     await db.exec(
-      `select save_stops('${pid}',jsonb_object_agg(id,updated_at),jsonb_agg(activities)) from activities`,
+      `select save_stops('${pid}',jsonb_object_agg(id,updated_at),
+        jsonb_agg(to_jsonb(activities) || '{"source_url":"https://example.org/ho-tay"}')) from activities`,
     );
+    expect(await value('select source_url v from activities')).toBe('https://example.org/ho-tay');
     await expect(db.exec(`select save_stops('${pid}','{}','[]')`)).rejects.toThrow('stale plan');
     await db.exec(
       "insert into storage.objects select 'memories',plan_id::text||'/'||id::text||'/test.webp' from activities",

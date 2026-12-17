@@ -1,7 +1,8 @@
 import type { AiPatchOp, Activity, Plan } from '@/lib/types';
 import { byTime, day } from '@/lib/itinerary';
 export type Apply = (next: Activity[], plan?: Partial<Plan>) => Promise<boolean>;
-export const fallback = 'Gợi ý ngoại tuyến — nên kiểm tra lại địa chỉ';
+export const fallback =
+  'Gợi ý chưa đối chiếu với nguồn web. Hãy kiểm tra địa chỉ, giờ mở cửa và giá trước khi đi.';
 export async function request(kind: string, input: object, status?: (s: string) => void) {
   const response = await fetch('/api/ai/' + kind, {
     method: 'POST',

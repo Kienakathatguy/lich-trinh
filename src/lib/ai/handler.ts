@@ -63,12 +63,13 @@ export async function handler(req: Request, kind: 'generate' | 'refine' | 'swap'
           const goals = intent(params.brief, plan.destination_name);
           send('status', 'Đang xác định điểm đến…');
           const anchor = await centerOf(plan, goals.destination);
-          const { data, sources, fallbackUsed } = await generate(
+          const { data, sources, evidence, fallbackUsed } = await generate(
             'generate',
             { ...params, planId: undefined, goals, anchor },
             AiDraftSchema,
             (s) => send('status', s),
             deadline - 14000,
+            plan.destination_name || goals.destination,
           );
           send('status', 'Đang xác minh vị trí trên bản đồ…');
           const named = data.destination_name.trim().toLowerCase();
@@ -77,7 +78,7 @@ export async function handler(req: Request, kind: 'generate' | 'refine' | 'swap'
             (named && params.brief.toLowerCase().includes(named) && Date.now() + 5000 < deadline
               ? (await search(named))[0]
               : undefined);
-          const draft = await verifyDraft(data, params.date, confirmed, sources, deadline);
+          const draft = await verifyDraft(data, params.date, confirmed, sources, deadline, evidence);
           send('draft', verified.parse({ ...draft, targetBudget: goals.budget_vnd, fallbackUsed }));
         } catch (error) {
           console.warn('Itinerary generation failed', {
