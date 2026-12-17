@@ -1,0 +1,42 @@
+# Lịch Trình
+
+Ứng dụng tiếng Việt để lập kế hoạch du lịch và hẹn hò, chia sẻ lịch trình, cộng tác theo thời gian thực và xem bản đồ. Dùng Next.js 15, React 19, TypeScript và Supabase.
+
+Lịch Trình is a Vietnamese trip and date planner with shared itineraries, packing checklists, interactive maps, and AI-generated drafts. Supabase handles Google sign-in, database permissions, and real-time updates. Groq generates drafts on the server, and the app checks suggested locations before displaying them.
+
+The hosted app has a two-account allowlist. To try the project, run it locally with your own Supabase project using the setup below.
+
+## Chạy trên máy
+
+Cài Node.js 24 và npm. Trong PowerShell, chạy từng dòng trong thư mục dự án.
+
+```powershell
+npm ci
+if (!(Test-Path -LiteralPath '.env.local')) { Copy-Item -LiteralPath '.env.example' -Destination '.env.local' }
+npm run dev
+```
+
+Mở [trang chủ](http://localhost:3000). Khi chưa cấu hình Supabase, trang chủ hiển thị lịch trình mẫu. Khởi động lại máy chủ sau khi chỉnh biến môi trường. Mở đường dẫn cũ có phần `#share=` trên tên miền mới, đăng nhập và chọn **Nhập lịch trình cũ** để tạo bản sao.
+
+## Cấu hình Supabase Free
+
+1. Tạo dự án trống. Trong SQL Editor, chạy [001_init.sql](supabase/migrations/001_init.sql) một lần, sau đó chạy [002_memories.sql](supabase/migrations/002_memories.sql). Chạy tiếp tệp riêng `.env.local.sql` trên máy của bạn để thêm hai địa chỉ Google. Không đăng tệp đó lên GitHub. Nếu chưa có tệp, nhập hai địa chỉ viết thường trực tiếp trong SQL Editor bằng lệnh `insert into private.planner_accounts(slot,email) values (1,'one@example.org'), (2,'two@example.org');` sau khi thay địa chỉ mẫu. Khi danh sách trống, mọi tài khoản đều bị chặn. Hai tệp tạo bảng, chính sách RLS, quyền truy cập, hàm chia sẻ, kênh Realtime và kho ảnh riêng tư. Kiểm tra ba bảng trong publication `supabase_realtime`. Dùng kênh riêng tư cho trạng thái cùng xem.
+2. Điền `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY` trong `.env.local`. Chỉ hai giá trị này được chia sẻ với trình duyệt.
+3. Tạo ứng dụng OAuth dạng web trong Google Cloud. Thêm URI chuyển hướng `https://<mã-dự-án>.supabase.co/auth/v1/callback`. Tắt đăng nhập ẩn danh, email và các nhà cung cấp khác. Bật Google trong Supabase Authentication và nhập mã ứng dụng cùng khóa bí mật tại đó.
+4. Trong URL Configuration, thêm `http://localhost:3000/auth/callback` và URL tương ứng của bản triển khai. Dùng tên miền chính thức làm Site URL. Kiểm tra đăng nhập từ trang chủ và từ liên kết mời.
+5. Dùng tài khoản thứ hai để kiểm tra liên kết chỉnh sửa, thời gian đồng bộ và quyền thu hồi. Khi tạo lại liên kết mời, những thành viên đã tham gia vẫn có quyền truy cập. Liên kết xem yêu cầu đăng nhập bằng một trong hai tài khoản được cấp quyền và chia sẻ cả ghi chú và liên kết đặt chỗ. Mã đặt chỗ và ảnh chỉ dành cho thành viên.
+
+## Dịch vụ và chi phí
+
+Chỉ sử dụng tài khoản miễn phí, không bật thanh toán. Đặt các biến sau ở phía máy chủ. Không gửi giá trị khóa qua tin nhắn hoặc đưa vào Git.
+
+- Giữ `ENABLE_GEMINI_SEARCH=false` và để trống `GEMINI_API_KEY` để chỉ dùng Groq Free. `AI_PRIMARY_MODEL` mặc định là `gemini-2.5-flash`. Google [chuyển yêu cầu sang Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/deprecations). [Bảng giá](https://aistudio.google.com/docs/pricing#gemini-3-5-flash-lite) ghi nhận gói API miễn phí hiện không hỗ trợ tra cứu Google Search. Các đề xuất từ Groq không có tra cứu trực tiếp.
+- Thu hồi khóa cũ trong [Groq Console](https://console.groq.com/keys) trước khi điền khóa mới vào `GROQ_API_KEY`. Mô hình dự phòng `AI_FALLBACK_MODEL` mặc định là `qwen/qwen3.8-27b`. Mỗi tài khoản có tối đa 10 lượt tạo và 30 lượt chỉnh sửa hoặc đổi địa điểm trong một giờ.
+- Để trống `ORS_API_KEY`. Khi thiếu dữ liệu đường đi, ứng dụng dùng OSRM cho xe và ước tính từ khoảng cách cho các trường hợp còn lại. Đường nét đứt nối các điểm theo thứ tự. Để xem đường đi thực tế, chọn **Chỉ đường**. Bản đồ dùng OpenStreetMap, tìm kiếm dùng Photon và Nominatim.
+- `SUPABASE_SERVICE_ROLE_KEY` chỉ dùng cho kiểm tra kết nối. Đặt `HEALTH_CRON_SECRET` là chuỗi ngẫu nhiên ít nhất 32 ký tự. Có thể tạo bằng `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+
+## Kiểm tra và triển khai
+
+Chạy lần lượt `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. Bộ kiểm thử sử dụng PostgreSQL nhúng với các vai trò mô phỏng của Supabase. Khi kiểm thử thực tế, tạo lịch trình Trạm Tấu 3 ngày 2 đêm, kiểm tra vị trí, đổi một bữa tối, đồng bộ danh sách chuẩn bị giữa hai tài khoản, thử tải và xóa ảnh, xuất Markdown và kiểm tra cửa sổ riêng tư yêu cầu đăng nhập khi mở liên kết chỉ xem. Thử tài khoản Google thứ ba để xác nhận bị chặn.
+
+Dùng Vercel Hobby cho dự án cá nhân. Nhập kho Git vào Vercel, chọn Next.js và Node.js 24, đặt các biến môi trường theo `.env.example` trước khi triển khai. Có thể dùng `npx vercel --prod` trong dự án đã liên kết. Thêm URL sản xuất trong Supabase như trên. Trong GitHub Actions, đặt biến `SITE_URL` là URL HTTPS của ứng dụng và bí mật `HEALTH_CRON_SECRET` giống Vercel. Chạy thủ công quy trình **Kiểm tra kết nối** một lần để xác nhận quyền truy cập. Lịch tự động chạy lúc 03:00 UTC theo biểu thức `0 3 */4 * *`.

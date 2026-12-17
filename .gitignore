@@ -1,0 +1,16 @@
+.planner-local/
+_legacy_prototype/
+node_modules/
+.next/
+coverage/
+.vercel/
+out/
+build/
+.env*
+.env*.local
+!.env.example
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.DS_Store

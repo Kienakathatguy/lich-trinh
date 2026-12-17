@@ -1,0 +1,18 @@
+name: Kiểm tra kết nối
+on:
+  schedule:
+    - cron: '0 3 */4 * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Kiểm tra cơ sở dữ liệu
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          HEALTH_CRON_SECRET: ${{ secrets.HEALTH_CRON_SECRET }}
+        run: |
+          test -n "$HEALTH_CRON_SECRET"
+          curl --proto '=https' --fail --silent --show-error --max-time 45 -H "Authorization: Bearer $HEALTH_CRON_SECRET" "${SITE_URL%/}/api/health"
