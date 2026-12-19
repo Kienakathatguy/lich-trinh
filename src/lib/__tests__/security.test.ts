@@ -30,6 +30,7 @@ create function storage.foldername(path text) returns text[] language sql as $$ 
 create publication supabase_realtime;`);
     await db.exec(readFileSync('supabase/migrations/001_init.sql', 'utf8'));
     await db.exec(readFileSync('supabase/migrations/002_memories.sql', 'utf8'));
+    await db.exec(readFileSync('supabase/migrations/003_plan_tables.sql', 'utf8'));
     const signup = (id: string, email: string, provider = 'google') =>
       db.query("insert into auth.users values($1,$2,'{}',$3)", [id,email,JSON.stringify({provider})]);
     await expect(signup(owner,'one@example.org')).rejects.toThrow('Account unavailable');
@@ -48,6 +49,7 @@ create publication supabase_realtime;`);
       "insert into plans(owner_id,title,start_date) values(auth.uid(),'Hà Nội','2026-12-18') returning id v",
     );
     const keys = await value(`select rotate_plan_tokens('${pid}','read')::text v`);
+    await db.exec(`insert into plan_sheet_data(plan_id,data) values('${pid}','{"sections":[]}')`);
     const { view, edit } = JSON.parse(keys);
     await db.exec(
       `insert into activities(plan_id,title,start_time,end_time,category,reservation_code) values('${pid}','Hồ Tây','2026-12-18T09:00','2026-12-18T10:00','relax','hidden-code')`,
@@ -55,6 +57,8 @@ create publication supabase_realtime;`);
     await session(editor);
     expect(await value('select id v from plans')).toBeUndefined();
     expect(await value(`select join_plan_by_invite_token('${edit}') v`)).toBe(pid);
+    expect(await value('select count(*)::text v from plan_sheet_data')).toBe('1');
+    await db.exec("update plan_sheet_data set version=version+1");
     await db.exec("update plans set title='Buổi hẹn'; update activities set budget=150000");
     await expect(db.exec('update plans set is_archived=true')).rejects.toThrow();
     await expect(db.exec('select share_edit_token from plans')).rejects.toThrow();

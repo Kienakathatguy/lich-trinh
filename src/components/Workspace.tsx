@@ -34,6 +34,7 @@ import DayTabs from './timeline/DayTabs';
 import ActivityList from './timeline/ActivityList';
 import ActivityModal from './timeline/ActivityModal';
 import SharedChecklist from './checklist/SharedChecklist';
+import PlanSheetTable from './PlanSheetTable';
 type Props = {
   initial: Snapshot;
   user?: PlanMember;
@@ -41,8 +42,9 @@ type Props = {
   editor?: boolean;
   viewToken?: string;
   signedIn?: boolean;
+  initialTable?: boolean;
 };
-export default function Workspace({ initial, user, owner, editor, viewToken, signedIn }: Props) {
+export default function Workspace({ initial, user, owner, editor, viewToken, signedIn, initialTable }: Props) {
   const { state, people, busy, commit } = usePlanRealtime(initial, user);
   const { plan, checklist_items: list } = state;
   const rows = [...state.activities].sort(byOrder);
@@ -52,10 +54,10 @@ export default function Workspace({ initial, user, owner, editor, viewToken, sig
   const [active, highlight] = useState(''),
     [map, toggle] = useState(false),
     [sheet, showSheet] = useState<Activity>();
-  const [tab, choose] = useState(''),
+  const [tab, choose] = useState(initialTable ? 'sheet' : ''),
     [modal, open] = useState(''),
     [editing, edit] = useState<Activity>();
-  const selected = tab === 'list' || groups.some((g) => g.date === tab) ? tab : '';
+  const selected = tab === 'list' || tab === 'sheet' || groups.some((g) => g.date === tab) ? tab : '';
   const shown = selected ? groups.filter((g) => g.date === selected) : groups;
   const id = plan.id,
     toast = useToast(),
@@ -94,7 +96,7 @@ export default function Workspace({ initial, user, owner, editor, viewToken, sig
       ...others.filter((r) => day(r) !== day(a)),
       ...same.map((row, sort_order) => ({ ...row, sort_order })),
     ]);
-    if (saved && selected) choose(day(a));
+    if (saved && selected && selected !== 'sheet') choose(day(a));
     return saved;
   }
   function saveCheck(item: ChecklistItem, action: 'add' | 'update' | 'delete') {
@@ -146,7 +148,7 @@ export default function Workspace({ initial, user, owner, editor, viewToken, sig
         <h1>{plan.title}</h1>
         <p>
           {plan.destination_name && plan.destination_name + ' · '}
-          {rows.length} hoạt động · Ước tính{' '}
+          {rows.length} hoạt động · Chi phí hoạt động{' '}
           <strong>{money(rows.reduce((s, a) => s + a.budget, 0))}</strong>
         </p>
         {viewToken &&
@@ -169,9 +171,26 @@ export default function Workspace({ initial, user, owner, editor, viewToken, sig
               <Login next={'/share/' + viewToken} />
             </section>
           ))}
-        <DayTabs groups={groups} selected={selected} choose={choose} />
+        <div className="row">
+          <DayTabs groups={groups} selected={selected} choose={choose} />
+          {user && <button aria-pressed={selected === 'sheet'} onClick={() => choose('sheet')}>Bảng kế hoạch</button>}
+        </div>
         <fieldset disabled={busy} aria-busy={busy}>
-          {selected === 'list' ? (
+          {selected === 'sheet' && user ? (
+            <PlanSheetTable
+              planId={id}
+              editor={!!editor}
+              rows={rows}
+              editActivity={editor ? edit : undefined}
+              addActivity={editor ? (title, notes) => {
+                const start_time = plan.start_date + 'T09:00';
+                edit({ ...newStop(), title: title || '', notes: notes || '', start_time, end_time: shift(start_time, 60) });
+              } : undefined}
+              removeActivity={editor ? (row) => {
+                if (confirm('Xóa hoạt động này?')) void saveRows(rows.filter((a) => a.id !== row.id));
+              } : undefined}
+            />
+          ) : selected === 'list' ? (
             <SharedChecklist items={list} save={editor ? saveCheck : undefined} />
           ) : (
             <>

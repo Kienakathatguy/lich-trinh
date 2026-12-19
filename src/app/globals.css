@@ -539,3 +539,15 @@ time {
     height: calc(100dvh - 40px);
   }
 }
+.plan-table-scroll { overflow-x: auto; max-width: 100%; min-width: 0; }
+.plan-table { width: 100%; border-collapse: collapse; font-size: .85rem; text-align: left; }
+.plan-table th, .plan-table td { border: 1px solid var(--line); padding: 10px; vertical-align: top; min-width: 105px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.plan-table th { background: var(--tint); font-weight: 650; }
+.plan-table td textarea { min-width: 125px; min-height: 65px; width: 100%; }
+.plan-table td small { display: block; }
+.budget-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.budget-summary > div { display: grid; gap: 4px; }
+.budget-summary strong { font-variant-numeric: tabular-nums; font-size: clamp(1rem, 2.8vw, 1.45rem); }
+.budget-summary p { grid-column: 1 / -1; font-size: .85rem; }
+.plan-table tfoot th { background: var(--hero); }
+@media (max-width: 540px) { .budget-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .budget-summary > div:last-of-type { grid-column: 1 / -1; } }

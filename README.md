@@ -7,6 +7,8 @@ Lịch Trình brings timed itineraries, budgets, maps, and shared checklists int
 ## What I built
 
 - **Itinerary editor** with day-by-day scheduling, drag-and-drop stops, overlap warnings, budget estimates, and Markdown export.
+- **Spreadsheet-style planning.** An initial private Google Sheets migration preserves budget rows, preparation checklists, original time notes, venue research, reviews, and links. The editable schedule table and timeline use the same activity records, so changes appear in both views.
+- **Automatic cost calculation.** Unit price × quantity calculates each preparation line, highlights incomplete amounts, and combines the preparation subtotal with activity costs. Vietnamese currency notation and multiline quantities are supported.
 - **Live collaboration** with shared checklists, presence, and view or edit links that require sign-in. Supabase row-level security enforces plan access, and the production Google sign-in is restricted to two accounts.
 - **AI planning with web sources.** Tavily looks up opening hours and ticket prices, then Groq uses the results to draft an itinerary. The server matches source links to individual stops and saves them with the itinerary. If there is no suitable source, the draft flags details for review.
 - **Interactive maps** with numbered stops, place search, and travel estimates using Leaflet and OpenStreetMap data.
@@ -43,13 +45,19 @@ Mở [trang chủ](http://localhost:3000). Khi chưa cấu hình Supabase, trang
 
 ## Cấu hình Supabase Free
 
-1. Tạo dự án trống. Trong SQL Editor, chạy [001_init.sql](supabase/migrations/001_init.sql) một lần, sau đó chạy [002_memories.sql](supabase/migrations/002_memories.sql). Chạy tiếp tệp riêng `.env.local.sql` trên máy của bạn để thêm hai địa chỉ Google. Không đăng tệp đó lên GitHub. Nếu chưa có tệp, nhập hai địa chỉ viết thường trực tiếp trong SQL Editor bằng lệnh `insert into private.planner_accounts(slot,email) values (1,'one@example.org'), (2,'two@example.org');` sau khi thay địa chỉ mẫu. Khi danh sách trống, mọi tài khoản đều bị chặn. Hai tệp tạo bảng, chính sách RLS, quyền truy cập, hàm chia sẻ, kênh Realtime và kho ảnh riêng tư. Kiểm tra ba bảng trong publication `supabase_realtime`. Dùng kênh riêng tư cho trạng thái cùng xem.
+1. Tạo dự án trống. Trong SQL Editor, chạy lần lượt [001_init.sql](supabase/migrations/001_init.sql), [002_memories.sql](supabase/migrations/002_memories.sql) và [003_plan_tables.sql](supabase/migrations/003_plan_tables.sql). Nhập hai địa chỉ Google viết thường bằng lệnh `insert into private.planner_accounts(slot,email) values (1,'one@example.org'), (2,'two@example.org');` sau khi thay địa chỉ mẫu. Khi danh sách trống, mọi tài khoản đều bị chặn. Các migration tạo bảng với RLS, hàm chia sẻ, Realtime, kho ảnh riêng tư và bảng kế hoạch. Kiểm tra ba bảng trong publication `supabase_realtime`. Dùng kênh riêng tư cho trạng thái cùng xem.
 2. Điền `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY` trong `.env.local`. Chỉ hai giá trị này được chia sẻ với trình duyệt.
 3. Tạo ứng dụng OAuth dạng web trong Google Cloud. Thêm URI chuyển hướng `https://<mã-dự-án>.supabase.co/auth/v1/callback`. Tắt đăng nhập ẩn danh, email và các nhà cung cấp khác. Bật Google trong Supabase Authentication và nhập mã ứng dụng cùng khóa bí mật tại đó.
 4. Trong URL Configuration, thêm `http://localhost:3000/auth/callback` và URL tương ứng của bản triển khai. Dùng tên miền chính thức làm Site URL. Kiểm tra đăng nhập từ trang chủ và từ liên kết mời.
 5. Dùng tài khoản thứ hai để kiểm tra liên kết chỉnh sửa, thời gian đồng bộ và quyền thu hồi. Khi tạo lại liên kết mời, những thành viên đã tham gia vẫn có quyền truy cập. Liên kết xem yêu cầu đăng nhập bằng một trong hai tài khoản được cấp quyền và chia sẻ cả ghi chú và liên kết đặt chỗ. Mã đặt chỗ và ảnh chỉ dành cho thành viên.
 
 ## Dịch vụ và chi phí
+
+### Bảng kế hoạch và dữ liệu Sheets
+
+Mở **Bảng kế hoạch** trong mỗi chuyến để chỉnh lịch trình, dự toán và danh sách địa điểm. Lịch trình dạng bảng và timeline cùng lưu vào các hoạt động trong Postgres. Tổng dự kiến bằng tổng chuẩn bị cộng tổng hoạt động; chỉ nhập mỗi khoản một lần. Các dòng chưa đủ thông tin giá hoặc số lượng được đánh dấu để kiểm tra. Lịch gốc chưa chốt giờ vẫn có thể xem và đưa vào lịch chính.
+
+Quá trình nhập Google Sheets hiện có là lần chuyển dữ liệu riêng vào Supabase; import trực tiếp từ URL Sheets chưa có trong giao diện. Kho mã công khai chỉ chứa schema, logic xử lý và dữ liệu kiểm thử mẫu. Không commit bản SQL nhập riêng, email, khóa hoặc lịch đã lưu.
 
 - Để tra giờ mở cửa và giá vé khi tạo lịch trình, đặt `TAVILY_API_KEY` ở phía máy chủ bằng khóa Tavily Free. Mỗi lần tạo dùng tối đa hai lượt tìm kiếm cơ bản. Khi Tavily hết hạn mức hoặc thiếu dữ liệu, Groq vẫn tạo bản nháp với cảnh báo kiểm tra thông tin.
 
